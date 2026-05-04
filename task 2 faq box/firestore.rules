@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: feedback
+    // Document ID: auto-generated
+    // Fields:
+    //   - userQuestion: string (required)
+    //   - matchedQuestion: string (optional)
+    //   - faqId: string (optional)
+    //   - isPositive: bool (required)
+    //   - score: number (optional)
+    //   - timestamp: timestamp (required)
+    //
+    // ===============================================================
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isValidFeedback(data) {
+      return data.keys().hasAll(['userQuestion', 'isPositive', 'timestamp']) &&
+             data.userQuestion is string && data.userQuestion.size() < 1000 &&
+             data.isPositive is bool &&
+             data.timestamp is timestamp;
+    }
+
+    match /feedback/{feedbackId} {
+      // Allow anyone to create feedback (even unauthenticated for simplicity in this demo)
+      // In a real app, you might want to require authentication
+      allow create: if isValidFeedback(request.resource.data);
+      
+      // Only admins can read/list feedback
+      allow read, list: if isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         request.auth.token.email == "dpoornachandra2006@gmail.com");
+    }
+
+    match /users/{userId} {
+      allow read: if request.auth.uid == userId;
+      
+      match /chats/{chatId} {
+        allow read, write: if request.auth.uid == userId;
+      }
+    }
+  }
+}

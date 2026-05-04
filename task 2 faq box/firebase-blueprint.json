@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "Feedback": {
+      "title": "Feedback",
+      "description": "User feedback on chatbot answers",
+      "type": "object",
+      "properties": {
+        "userQuestion": {
+          "type": "string",
+          "description": "The question asked by the user"
+        },
+        "matchedQuestion": {
+          "type": "string",
+          "description": "The FAQ question that was matched"
+        },
+        "faqId": {
+          "type": "string",
+          "description": "The ID of the matched FAQ"
+        },
+        "isPositive": {
+          "type": "boolean",
+          "description": "Whether the user found the answer helpful"
+        },
+        "score": {
+          "type": "number",
+          "description": "The similarity score of the match"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the feedback was provided"
+        }
+      },
+      "required": ["userQuestion", "isPositive", "timestamp"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A single message in a chat history",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "matchedQuestion": {
+          "type": "string"
+        },
+        "score": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string"
+        }
+      },
+      "required": ["role", "content", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/feedback/{feedbackId}": {
+      "schema": "Feedback",
+      "description": "Collection of user feedback entries"
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": "ChatMessage",
+      "description": "User-specific chat history"
+    }
+  }
+}

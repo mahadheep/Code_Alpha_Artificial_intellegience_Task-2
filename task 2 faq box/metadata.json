@@ -1,0 +1,6 @@
+{
+  "name": "FAQ Chatbot",
+  "description": "An AI-powered chatbot that matches user questions with a predefined set of FAQs using semantic intent matching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
